@@ -3,28 +3,32 @@ package nl.saxion.cds.collection;
 import nl.saxion.cds.collection.exceptions.DuplicateKeyException;
 import nl.saxion.cds.collection.exceptions.KeyNotFoundException;
 
+import java.util.Arrays;
 import java.util.Iterator;
 
 public class SaxHashMap<K, T> implements SaxCollection<T> {
+    private final Tuple<K, T>[] list;
 
     public SaxHashMap() {
         // TODO: implement method
+        list = new Tuple[15];
     }
 
     public SaxHashMap(int capacity) {
         // TODO: implement method
-
+        list = new Tuple[capacity];
     }
 
     @Override
     public int getSize() {
         // TODO: implement method
-        return 0;
+        return list.length;
     }
 
     @Override
     public void clear() {
         // TODO: implement method
+        Arrays.fill(list, null);
     }
 
     @IgnoreCoverage
@@ -47,6 +51,11 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      */
     public boolean containsKey(K key) {
         // TODO: implement method
+        for(Tuple<K, T> t: list){
+            if(t.getKey().equals(key)){
+                return true;
+            }
+        }
         return false;
     }
 
@@ -60,7 +69,13 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
 
     public T get(K key) {
         // TODO: implement method
+        for (Tuple<K, T> t : list) {
+            if (t.getKey().equals(key)) {
+                return t.getValue();
+            }
+        }
         throw new KeyNotFoundException(key.toString());
+
     }
 
     /**
@@ -73,6 +88,21 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      */
     public void put(K key, T element) throws DuplicateKeyException {
         // TODO: implement method
+        if(containsKey(key)){
+            throw new DuplicateKeyException(key.toString());
+        }
+        int i = 0;
+        while(i < list.length){
+            int index = ((int)key + i) % list.length;
+
+            if(list[index] == null){
+                list[index] = new Tuple<>(key, element);
+                break;
+            }
+
+            i++;
+        }
+        throw new RuntimeException("Hash table is full");
     }
 
     /**
@@ -84,7 +114,17 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      */
     public T remove(K key) throws KeyNotFoundException {
         // TODO: implement method
-        throw new KeyNotFoundException(key.toString());
+        if(!containsKey(key)){
+            throw new KeyNotFoundException(key.toString());
+        }
+        T result = null;
+        for(int i = 0; i < list.length; i++){
+            if(list[i].getKey().equals(key)){
+                result = list[i].getValue();
+                list[i] = null;
+            }
+        }
+        return result;
     }
 
     /**
@@ -94,22 +134,38 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
      */
     public SaxList<K> getKeys() {
         // TODO: implement method
-        return null;
+        SaxList<K> keys = new SaxList<>();
+        for(Tuple<K, T> t: list){
+            keys.addElement(t.getKey());
+        }
+        return keys;
     }
 
     @Override
     public Iterator<T> iterator() {
         return new Iterator<>() {
+            int index = 0;
             @Override
             public boolean hasNext() {
                 // TODO: implement method
-                return false;
+                while (index < list.length && list[index] == null) {
+                    index++;
+                }
+                return index < list.length;
             }
 
             @Override
             public T next() {
                 // TODO: implement method
-                throw new IndexOutOfBoundsException();
+                while (index < list.length && list[index] == null) {
+                    index++;
+                }
+                if(!hasNext()){
+                    throw new IndexOutOfBoundsException();
+                }
+                T value = list[index].getValue();
+                index++;
+                return value;
             }
         };
     }

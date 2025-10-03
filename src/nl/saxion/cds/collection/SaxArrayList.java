@@ -2,6 +2,7 @@ package nl.saxion.cds.collection;
 
 import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 
@@ -113,17 +114,17 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
             throw new IndexOutOfBoundsException(Integer.toString(index));
         T value = (T) elements[index];
         if (index < --size) {
-            // shift all element one to the left (removing the element to delete)
+
             System.arraycopy(elements, index + 1, elements, index, size - index);
         }
-        elements[size] = null; // this element no longer contains valid info
+        elements[size] = null;
         resetSorted();
         return value;
     }
 
     @Override
     public boolean isSorted() {
-        return lastComparator != null;
+        return lastComparator!=null;
     }
 
     /**
@@ -131,8 +132,44 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
      */
     @Override
     public void sort(Comparator<T> comparator) {
+        if(size == 1){
+            return;
+        }
         lastComparator = comparator;
         // TODO: implement quicksort
+        quicksort(comparator, 0, size - 1);
+    }
+
+    public void quicksort(Comparator<T> comparator, int left, int right){
+        if(left >= right){
+            return;
+        }
+            T pivot = getElementAt(left);
+            int leftElement = left;
+            int rightElement = right;
+            while(leftElement < rightElement){
+                while(leftElement < rightElement && comparator.compare(getElementAt(rightElement), pivot) >= 0){
+                    rightElement--;
+                }
+                if (leftElement < rightElement) {
+                    setElementAt(getElementAt(rightElement), leftElement);
+                    leftElement++;
+                }
+
+                while(leftElement < rightElement && comparator.compare(getElementAt(leftElement), pivot) <= 0){
+                    leftElement++;
+                }
+                if(leftElement < rightElement){
+                    setElementAt(getElementAt(leftElement), rightElement);
+                    rightElement--;
+                }
+
+            }
+            setElementAt(pivot, leftElement);
+            quicksort(comparator, left, leftElement - 1);
+            quicksort(comparator, leftElement + 1, right);
+
+
     }
 
     /**
@@ -146,8 +183,27 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
     public int getIndexOfElement(T element) throws ElementNotFoundException {
         if (isSorted()) {
             // TODO: implement binary search
+            int left = 0;
+            int right = getSize();
+            while(left < right) {
+                int middle = (left + right) / 2;
+                if(getElementAt(middle).equals(element)){
+                    return middle;
+                }
+                if(lastComparator.compare(getElementAt(middle), element) < 0){
+                    left = middle + 1;
+                } else {
+                    right = middle;
+                }
+            }
+
         } else {
             // TODO: implement lineair search
+            for(int i = 0; i < getSize(); i++){
+                if(getElementAt(i).equals(element)){
+                    return i;
+                }
+            }
         }
         throw new ElementNotFoundException((element == null) ? "NULL" : element.toString());
     }

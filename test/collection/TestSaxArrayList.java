@@ -1,10 +1,12 @@
 package collection;
 
 import nl.saxion.cds.collection.SaxArrayList;
+import nl.saxion.cds.collection.SaxList;
 import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,6 +25,12 @@ public class TestSaxArrayList {
         list.addElement("a");
         list.addElement("dd");
         list.addElement("7a");
+    }
+
+    @Test
+    void GivenACreatedList_WhenCallingIndexOfElement_CorrectElementIsReturned(){
+        assertEquals(2, list.getIndexOfElement("a"));
+        assertEquals(3, list.getIndexOfElement("dd"));
     }
 
     @Test
@@ -265,5 +273,20 @@ public class TestSaxArrayList {
             assertEquals(value, list.removeElementAt(index));
         }
         assertEquals(0, list.getSize());
+    }
+
+
+    @Test
+    void GivenACreatedList_WhenSortingIt_TheListIsSortedCorrectly(){
+        Comparator<String> comparator = String::compareTo;
+        list.sort(comparator);
+        SaxList<String> expected = new SaxList<>();
+        expected.addElement("2");
+        expected.addElement("23");
+        expected.addElement("7a");
+        expected.addElement("a");
+        expected.addElement("dd");
+        System.out.println(list.toString());
+        assertEquals(expected.toString(), list.toString());
     }
 }

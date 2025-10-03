@@ -16,7 +16,8 @@ import java.util.Iterator;
  */
 public class SaxBinarySearchTree<T> implements SaxCollection<T> {
     private final Comparator<T> comparator;
-
+    private TreeNode<T> root = null;
+    private int size = 0;
     /**
      * Create a SaxBinarySearchTree
      *
@@ -30,13 +31,18 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
 
     @Override
     public int getSize() {
-        // TODO: implement method
-        return 0;
+
+        if(root == null){
+            return 0;
+        }
+        return size;
     }
 
     @Override
     public void clear() {
-        // TODO: implement method
+
+        root = null;
+        size = 0;
     }
 
     @IgnoreCoverage
@@ -51,25 +57,94 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
         return defaultToString();
     }
 
+    //TODO mention in documentation that you took it from stack overflow :
+    // https://stackoverflow.com/questions/4581576/implementing-an-iterator-over-a-binary-search-tree
     @Override
     public Iterator<T> iterator() {
         return new Iterator<>() {
+            SaxStack<TreeNode<T>> stack = new SaxStack<>();
+            TreeNode<T> currentNode = root;
             @Override
             public boolean hasNext() {
-                // TODO: implement method
-                return false;
+
+                return (stack.getSize() != 0 || currentNode != null);
             }
 
             @Override
             public T next() {
-                // TODO: implement method
-                throw new IndexOutOfBoundsException();
+
+                if (!hasNext()) {
+                    throw new IndexOutOfBoundsException();
+                }
+                while(currentNode != null){
+                    stack.push(currentNode);
+                    currentNode = currentNode.getLeft();
+                }
+                currentNode = stack.pop();
+                TreeNode<T> node = currentNode;
+                currentNode = currentNode.getRight();
+                return node.getValue();
+
+
+            }
+        };
+    }
+
+    public Iterator<TreeNode<T>> nodeIterator() {
+        return new Iterator<>() {
+            SaxStack<TreeNode<T>> stack = new SaxStack<>();
+            TreeNode<T> currentNode = root;
+
+            @Override
+            public boolean hasNext() {
+
+                return (stack.getSize() != 0 || stack.getSize() > 0);
+            }
+
+            @Override
+            public TreeNode<T> next() {
+
+                while (currentNode != null) {
+                    stack.push(currentNode);
+                    currentNode = currentNode.getLeft();
+                }
+                currentNode = stack.pop();
+                TreeNode<T> node = currentNode;
+                currentNode = currentNode.getRight();
+                return node;
+
+
             }
         };
     }
 
     public void add(T element) throws NullNotAllowedException {
-        // TODO: implement method
+        if(element ==  null){
+            throw new NullNotAllowedException();
+        }
+
+        if (root == null) {
+            root = new TreeNode<>(element);
+        } else {
+            TreeNode<T> current = root;
+            while(true){
+                if(comparator.compare(current.getValue(), element) > 0){
+                    if(current.getLeft() == null){
+                        current.setLeft(new TreeNode<>(element));
+                        break;
+                    }
+                    current = current.getLeft();
+                } else {
+                    if(current.getRight() == null){
+                        current.setRight(new TreeNode<>(element));
+                        break;
+                    }
+                    current = current.getRight();
+                }
+            }
+        }
+
+        size++;
     }
 
     /**
@@ -80,6 +155,44 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
      */
     public void remove(T element) throws ElementNotFoundException, NullNotAllowedException {
         // TODO: implement method
+        if(element == null){
+            throw new NullNotAllowedException();
+        }
+        TreeNode<T> node = root;
+        while(node != null && !node.getValue().equals(element)){
+            if(comparator.compare(element, node.getValue()) < 0){
+                node = node.getLeft();
+            } else if (comparator.compare(element, node.getValue()) > 0) {
+                node = node.getRight();
+            }
+        }
+        if(node == null){
+            throw new ElementNotFoundException(element.toString());
+        }
+        node = removeNode(node);
+    }
+
+    private TreeNode<T> removeNode(TreeNode<T> node){
+        //leaf
+        if(node.isLeaf()){
+            return null;
+        }
+        //one child
+        if(node.getLeft() == null){
+            return node.getRight();
+        } else if (node.getRight() == null) {
+            return node.getLeft();
+        } else {
+            //2 children
+            TreeNode<T> smallest = node.getRight();
+            while(smallest.getLeft() != null){
+                smallest = smallest.getLeft();
+            }
+            node.setValue(smallest.getValue());
+            node.setRight(removeNode(node.getRight()));
+        }
+        return node;
+
     }
 
     /**
@@ -90,7 +203,15 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
      */
     public boolean contains(T element) {
         // TODO: implement method
-        return false;
+        TreeNode<T> current = root;
+        while(current != null && !current.getValue().equals(element)){
+            if(comparator.compare(current.getValue(), element) < 0){
+                current = current.getRight();
+            } else {
+                current = current.getLeft();
+            }
+        }
+        return current != null;
     }
 
     /**
@@ -98,9 +219,17 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
      *
      * @return counted edges
      */
-    public int getHeight() {
+    public int getHeight(){
+        return getHeight(root);
+    }
+    private int getHeight(TreeNode<T> node) {
         // TODO: implement method
-        return 0;
+        if(node == null){
+            return -1;
+        }
+        int left = getHeight(node.getLeft());
+        int right = getHeight(node.getRight());
+        return Math.max(left, right) + 1;
     }
 
     /**
@@ -111,6 +240,18 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
      */
     public boolean isBalanced() {
         // TODO: implement method
-        return false;
+        Iterator<TreeNode<T>> iterator = nodeIterator();
+        TreeNode<T> node = iterator.next();
+           while(true){
+               int balance = getHeight(node.getLeft()) - getHeight(node.getRight());
+               if(balance > 1 || balance < -1){
+                   return false;
+               }
+               if(!iterator.hasNext()){
+                   break;
+               }
+               node = iterator.next();
+           }
+        return true;
     }
 }

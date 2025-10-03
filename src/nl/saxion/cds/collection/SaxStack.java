@@ -9,30 +9,36 @@ public class SaxStack<T> implements SaxOrderedCollection<T> {
 
     @Override
     public void push(T value) {
-        // TODO: implement method
+        list.addElementAt(value, 0);
     }
 
     @Override
     public T pop() throws EmptyCollectionException {
-        // TODO: implement method
-        throw new EmptyCollectionException();
+        if(list.isEmpty()){
+            throw new EmptyCollectionException();
+        }
+        T element = list.getElementAt(0);
+        list.removeElementAt(0);
+        return element;
+
     }
 
     @Override
     public T peek() throws EmptyCollectionException {
-        // TODO: implement method
-        throw new EmptyCollectionException();
+        if(list.isEmpty()){
+            throw new EmptyCollectionException();
+        }
+        return list.getElementAt(0);
     }
 
     @Override
     public int getSize() {
-        // TODO: implement method
-        return 0;
+        return list.getSize();
     }
 
     @Override
     public void clear() {
-        // TODO: implement method
+        list.clear();
     }
 
     @IgnoreCoverage
@@ -52,14 +58,12 @@ public class SaxStack<T> implements SaxOrderedCollection<T> {
         return new Iterator<>() {
             @Override
             public boolean hasNext() {
-                // TODO: implement method
-                return false;
+                return list.iterator().hasNext();
             }
 
             @Override
             public T next() {
-                // TODO: implement method
-                throw new IndexOutOfBoundsException();
+                return list.iterator().next();
             }
         };
     }

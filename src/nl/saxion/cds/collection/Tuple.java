@@ -1,4 +1,19 @@
 package nl.saxion.cds.collection;
 
-public class Tuple {
+public class Tuple<K, T> {
+    private K key;
+    private T value;
+
+    public Tuple(K key, T value){
+        this.key = key;
+        this.value = value;
+    }
+
+    public K getKey() {
+        return key;
+    }
+
+    public T getValue() {
+        return value;
+    }
 }
