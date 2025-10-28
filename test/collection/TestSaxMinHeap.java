@@ -31,7 +31,7 @@ public class TestSaxMinHeap {
         assertEquals(10, heap.getSize());
         assertEquals(13, heap.peek());
         assertEquals("[13, 19, 16, 21, 31, 24, 68, 65, 26, 32]", heap.toString());
-        System.out.println(heap.graphViz());
+//        System.out.println(heap.graphViz());
     }
 
     @Test

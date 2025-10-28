@@ -199,8 +199,12 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
 
         } else {
             // TODO: implement lineair search
+
             for(int i = 0; i < getSize(); i++){
-                if(getElementAt(i).equals(element)){
+                T listElement = getElementAt(i);
+                if (listElement != null && listElement.equals(element)) {
+                    return i;
+                } else if (listElement == null && element == null) {
                     return i;
                 }
             }

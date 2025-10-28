@@ -15,13 +15,12 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
 
     @Override
     public int getSize() {
-        // TODO: implement method
-        return 0;
+        return arrayList.getSize();
     }
 
     @Override
     public void clear() {
-        // TODO: implement method
+        arrayList.clear();
     }
 
     @IgnoreCoverage
@@ -38,7 +37,26 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
 
     @Override
     public void push(T element) {
-        // TODO: implement method
+        if(getSize() == 0){
+            arrayList.addElement(element);
+        } else {
+            arrayList.addElementAt(element, getSize());
+            findPlaceOfElement(element);
+        }
+    }
+
+    private void findPlaceOfElement(T element){
+        int posCurrent = arrayList.getIndexOfElement(element);
+        if(posCurrent != 0){
+            int posParent = (posCurrent - 1) / 2;
+            T parentElement = arrayList.getElementAt(posParent);
+            if(comparator.compare(parentElement, element) > 0){
+                arrayList.setElementAt(element, posParent);
+                arrayList.setElementAt(parentElement, posCurrent);
+                findPlaceOfElement(element);
+            }
+        }
+
     }
 
     /**
@@ -48,14 +66,52 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
      */
     @Override
     public T pop() throws EmptyCollectionException {
-        // TODO: implement method
-        throw new EmptyCollectionException();
+        if(getSize() == 0){
+            throw new EmptyCollectionException();
+        }
+        T removableElement = arrayList.getElementAt(0);
+        int indexOfLastElement = arrayList.getSize() - 1;
+        T lastElement = arrayList.getElementAt(indexOfLastElement);
+        arrayList.setElementAt(lastElement, 0);
+        arrayList.removeElementAt(indexOfLastElement);
+        if(arrayList.getSize() != 0){
+            findPlaceOfLastElement(lastElement);
+        }
+        return removableElement;
+    }
+
+    private void findPlaceOfLastElement(T element){
+        int posCurrent = arrayList.getIndexOfElement(element);
+        int childLeftPos = 2 * posCurrent + 1;
+        int childRightPos = 2 * posCurrent + 2;
+        if(!(childRightPos >= getSize()) && (!(childLeftPos >= getSize()))){
+            T leftChild = arrayList.getElementAt(childLeftPos);
+            T rightChild = arrayList.getElementAt(childRightPos);
+            if(comparator.compare(leftChild, rightChild) < 0 && comparator.compare(element, leftChild) > 0){
+                arrayList.setElementAt(element, childLeftPos);
+                arrayList.setElementAt(leftChild, posCurrent);
+            } else if (comparator.compare(leftChild, rightChild) > 0 && comparator.compare(element, rightChild) > 0){
+                arrayList.setElementAt(element, childRightPos);
+                arrayList.setElementAt(rightChild, posCurrent);
+            }
+            findPlaceOfLastElement(element);
+        } else if ((childRightPos >= getSize()) && (!(childLeftPos >= getSize()))) {
+            T leftChild = arrayList.getElementAt(childLeftPos);
+            if(comparator.compare(element, leftChild) > 0) {
+                arrayList.setElementAt(element, childLeftPos);
+                arrayList.setElementAt(leftChild, posCurrent);
+            }
+        }
+
     }
 
     @Override
     public T peek() throws EmptyCollectionException {
-        // TODO: implement method
-        throw new EmptyCollectionException();
+        if(getSize() == 0){
+            throw new EmptyCollectionException();
+        }
+        return arrayList.getElementAt(0);
+
     }
 
     @Override
@@ -74,4 +130,5 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
             }
         };
     }
+
 }
