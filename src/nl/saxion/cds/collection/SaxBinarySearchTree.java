@@ -158,40 +158,69 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
         if(element == null){
             throw new NullNotAllowedException();
         }
-        TreeNode<T> node = root;
-        while(node != null && !node.getValue().equals(element)){
-            if(comparator.compare(element, node.getValue()) < 0){
-                node = node.getLeft();
-            } else if (comparator.compare(element, node.getValue()) > 0) {
-                node = node.getRight();
-            }
-        }
-        if(node == null){
-            throw new ElementNotFoundException(element.toString());
-        }
-        node = removeNode(node);
+//        TreeNode<T> node = root;
+//        while(node != null && !node.getValue().equals(element)){
+//            if(comparator.compare(element, node.getValue()) < 0){
+//                node = node.getLeft();
+//            } else if (comparator.compare(element, node.getValue()) > 0) {
+//                node = node.getRight();
+//            }
+//        }
+//        if(node == null){
+//            throw new ElementNotFoundException(element.toString());
+//        }
+        root = removeNode(root, element);
     }
 
-    private TreeNode<T> removeNode(TreeNode<T> node){
-        //leaf
-        if(node.isLeaf()){
-            return null;
+    private TreeNode<T> removeNode(TreeNode<T> current, T element){
+//        //leaf
+//        if(node.isLeaf()){
+//            return null;
+//        }
+//        //one child
+//        if(node.getLeft() == null){
+//            return node.getRight();
+//        } else if (node.getRight() == null) {
+//            return node.getLeft();
+//        } else {
+//            //2 children
+//            TreeNode<T> smallest = node.getRight();
+//            while(smallest.getLeft() != null){
+//                smallest = smallest.getLeft();
+//            }
+//            node.setValue(smallest.getValue());
+//            node.setRight(removeNode(node.getRight()));
+//        }
+//        size--;
+//        return node;
+
+        if (current == null) {
+            throw new ElementNotFoundException("Element is not found.");
         }
-        //one child
-        if(node.getLeft() == null){
-            return node.getRight();
-        } else if (node.getRight() == null) {
-            return node.getLeft();
+        if (comparator.compare(element, current.getValue()) < 0) {
+            current.setLeft(removeNode(current.getLeft(), element));
+            return current;
+        } else if (comparator.compare(element, current.getValue()) > 0) {
+            current.setRight(removeNode(current.getRight(), element));
+            return current;
         } else {
-            //2 children
-            TreeNode<T> smallest = node.getRight();
-            while(smallest.getLeft() != null){
+            size--;
+
+            if (current.getLeft() == null) {
+                return current.getRight();
+            }
+            if (current.getRight() == null) {
+                return current.getLeft();
+            }
+            TreeNode<T> smallest = current.getRight();
+            while (smallest.getLeft() != null) {
                 smallest = smallest.getLeft();
             }
-            node.setValue(smallest.getValue());
-            node.setRight(removeNode(node.getRight()));
+            current.setValue(smallest.getValue());
+            current.setRight(removeNode(current.getRight(), smallest.getValue()));
+
+            return current;
         }
-        return node;
 
     }
 

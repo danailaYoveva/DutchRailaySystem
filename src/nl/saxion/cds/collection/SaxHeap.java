@@ -117,16 +117,20 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
     @Override
     public Iterator<T> iterator() {
         return new Iterator<>() {
+            private int currentIndex = 0;
             @Override
             public boolean hasNext() {
-                // TODO: implement method
-                return false;
+                return currentIndex < getSize();
             }
 
             @Override
             public T next() {
-                // TODO: implement method
-                throw new IndexOutOfBoundsException();
+                if(!hasNext()){
+                    throw new IndexOutOfBoundsException();
+                }
+                T element = arrayList.getElementAt(currentIndex);
+                currentIndex++;
+                return element;
             }
         };
     }

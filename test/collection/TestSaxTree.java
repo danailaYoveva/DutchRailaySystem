@@ -90,4 +90,68 @@ public class TestSaxTree {
         testTree.add('J');
         assertFalse(testTree.isBalanced());
     }
+
+    @Test
+    void GivenSampleTree_WhenRemovingLeaf_ItGetsRemovedFromTheTree(){
+        int initialSize = testTree.getSize();
+        testTree.remove('G');
+        assertFalse(testTree.contains('G'));
+        assertEquals(initialSize - 1, testTree.getSize());
+    }
+
+    @Test
+    void GivenSampleTree_WhenRemovingNodeWith1Child_ItGetsRemovedFromTheTree(){
+        testTree.remove('A');
+        testTree.add('H');
+
+        testTree.remove('G');
+
+        testTree.add('e');
+        int initialSize = testTree.getSize();
+
+        testTree.remove('E');
+
+        assertFalse(testTree.contains('E'));
+        assertEquals(initialSize - 1, testTree.getSize());
+        assertTrue(testTree.contains('e'));
+        assertFalse(testTree.contains('G'));
+    }
+
+    @Test
+    void GivenSampleTree_WhenRemovingNodeWith2Children_ItGetsRemovedFromTree(){
+        testTree.remove('F');
+
+        assertFalse(testTree.contains('F'));
+
+        assertTrue(testTree.contains('G'));
+        assertTrue(testTree.contains('E'));
+        assertTrue(testTree.contains('D'));
+        assertTrue(testTree.contains('B'));
+        assertTrue(testTree.contains('A'));
+        assertTrue(testTree.contains('C'));
+    }
+
+    @Test
+    void GivenSampleTree_WhenRemovingRoot_ItGetsRemovedFromTheTree(){
+        testTree.remove('D');
+        assertFalse(testTree.contains('D'));
+        assertTrue(testTree.contains('B'));
+        assertTrue(testTree.contains('E'));
+        assertTrue(testTree.contains('F'));
+    }
+
+    @Test
+    void GivenSampleTree_WhenRemovingNotExistingElement_ExceptionIsThrown(){
+        assertThrows(ElementNotFoundException.class, () -> {
+            testTree.remove('W');
+        });
+    }
+
+    @Test
+    void GivenSampleTree_WhenRemovingNull_ExceptionIsThrown(){
+        assertThrows(NullNotAllowedException.class, () -> {
+            testTree.remove(null);
+        });
+    }
+
 }
