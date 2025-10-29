@@ -141,35 +141,39 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
     }
 
     public void quicksort(Comparator<T> comparator, int left, int right){
-        if(left >= right){
-            return;
+        if (left < right) {
+            int partitionIndex = partition(comparator, left, right);
+            quicksort(comparator, left, partitionIndex - 1);
+            quicksort(comparator, partitionIndex + 1, right);
         }
-            T pivot = getElementAt(left);
-            int leftElement = left;
-            int rightElement = right;
-            while(leftElement < rightElement){
-                while(leftElement < rightElement && comparator.compare(getElementAt(rightElement), pivot) >= 0){
-                    rightElement--;
-                }
-                if (leftElement < rightElement) {
-                    setElementAt(getElementAt(rightElement), leftElement);
-                    leftElement++;
-                }
+    }
 
-                while(leftElement < rightElement && comparator.compare(getElementAt(leftElement), pivot) <= 0){
-                    leftElement++;
-                }
-                if(leftElement < rightElement){
-                    setElementAt(getElementAt(leftElement), rightElement);
-                    rightElement--;
-                }
+    private int partition(Comparator<T> comparator, int left, int right) {
+        T pivot = getElementAt(left);
+        int l = left;
+        int r = right;
 
+        while (l < r) {
+            while (l < r && comparator.compare(getElementAt(r), pivot) >= 0) {
+                r--;
             }
-            setElementAt(pivot, leftElement);
-            quicksort(comparator, left, leftElement - 1);
-            quicksort(comparator, leftElement + 1, right);
+            while (l < r && comparator.compare(getElementAt(l), pivot) <= 0) {
+                l++;
+            }
+            if (l < r) {
+                swap(l, r);
+            }
+        }
 
+        swap(left, r);
 
+        return r;
+    }
+
+    private void swap(int val1, int val2) {
+        T temp = (T) elements[val1];
+        elements[val1] = elements[val2];
+        elements[val2] = temp;
     }
 
     /**
@@ -184,8 +188,8 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
         if (isSorted()) {
             // TODO: implement binary search
             int left = 0;
-            int right = getSize();
-            while(left < right) {
+            int right = getSize() - 1;
+            while(left <= right) {
                 int middle = (left + right) / 2;
                 if(getElementAt(middle).equals(element)){
                     return middle;

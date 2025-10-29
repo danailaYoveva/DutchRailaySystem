@@ -52,9 +52,12 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
     public boolean containsKey(K key) {
         // TODO: implement method
         for(Tuple<K, T> t: list){
-            if(t.getKey().equals(key)){
-                return true;
+            if(t != null){
+                if(t.getKey().equals(key)){
+                    return true;
+                }
             }
+
         }
         return false;
     }
@@ -70,9 +73,12 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
     public T get(K key) {
         // TODO: implement method
         for (Tuple<K, T> t : list) {
-            if (t.getKey().equals(key)) {
-                return t.getValue();
+            if(t != null){
+                if (t.getKey().equals(key)) {
+                    return t.getValue();
+                }
             }
+
         }
         throw new KeyNotFoundException(key.toString());
 
@@ -102,7 +108,6 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
 
             i++;
         }
-        throw new RuntimeException("Hash table is full");
     }
 
     /**
@@ -119,10 +124,13 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
         }
         T result = null;
         for(int i = 0; i < list.length; i++){
-            if(list[i].getKey().equals(key)){
-                result = list[i].getValue();
-                list[i] = null;
+            if(list[i] != null){
+                if(list[i].getKey().equals(key)){
+                    result = list[i].getValue();
+                    list[i] = null;
+                }
             }
+
         }
         return result;
     }
@@ -136,7 +144,9 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
         // TODO: implement method
         SaxList<K> keys = new SaxList<>();
         for(Tuple<K, T> t: list){
-            keys.addElement(t.getKey());
+            if(t != null){
+                keys.addElement(t.getKey());
+            }
         }
         return keys;
     }
