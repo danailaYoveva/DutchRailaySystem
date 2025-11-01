@@ -150,7 +150,11 @@ public class SaxGraph<V> implements SaxCollection<V> {
             previous.put(node, null);
         }
 
-        distances.put(startNode, 0.0);
+        if(distances.containsKey(startNode)){
+            distances.updateValue(startNode, 0.0);
+        } else {
+            distances.put(startNode, 0.0);
+        }
         priorityQueue.push(new Tuple<>(startNode, 0.0));
         while(priorityQueue.getSize() != 0){
             Tuple<V, Double> currentTuple = priorityQueue.pop();
@@ -166,8 +170,16 @@ public class SaxGraph<V> implements SaxCollection<V> {
 
                 double newDistance = weight + distances.get(u);
                 if(newDistance < distances.get(v)){
-                    distances.put(v, newDistance);
-                    previous.put(v,u );
+                    if(distances.containsKey(v)){
+                        distances.updateValue(v, newDistance);
+                    } else {
+                        distances.put(v, newDistance);
+                    }
+                    if(previous.containsKey(v)){
+                        previous.updateValue(v,u);
+                    } else {
+                        previous.put(v,u);
+                    }
                     priorityQueue.push(new Tuple<>(v, newDistance));
                 }
             }
@@ -178,10 +190,9 @@ public class SaxGraph<V> implements SaxCollection<V> {
         for(V node: edges.getKeys()){
             V previousNode = previous.get(node);
             if(previousNode != null){
-                continue;
+                double weight = distances.get(node) - distances.get(previousNode);
+                resultGraph.addEdge(previousNode, node, weight);
             }
-            double weight = distances.get(node) - distances.get(previousNode);
-            resultGraph.addEdge(previousNode, node, weight);
         }
 
         return resultGraph;
@@ -489,10 +500,6 @@ public class SaxGraph<V> implements SaxCollection<V> {
             this.from = from;
             this.to = to;
             this.weight = weight;
-        }
-
-        public int compare(DirectedEdge o2) {
-            return Double.compare(this.weight, o2.weight);
         }
 
         public V from() {

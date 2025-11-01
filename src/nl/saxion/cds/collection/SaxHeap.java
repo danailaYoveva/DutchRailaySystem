@@ -84,25 +84,43 @@ public class SaxHeap<T> implements SaxOrderedCollection<T> {
         int posCurrent = arrayList.getIndexOfElement(element);
         int childLeftPos = 2 * posCurrent + 1;
         int childRightPos = 2 * posCurrent + 2;
-        if(!(childRightPos >= getSize()) && (!(childLeftPos >= getSize()))){
+
+        boolean wasSwapped = false;
+        int swapPos = -1;
+
+        if (childLeftPos < getSize() && childRightPos < getSize()){
             T leftChild = arrayList.getElementAt(childLeftPos);
             T rightChild = arrayList.getElementAt(childRightPos);
-            if(comparator.compare(leftChild, rightChild) < 0 && comparator.compare(element, leftChild) > 0){
-                arrayList.setElementAt(element, childLeftPos);
-                arrayList.setElementAt(leftChild, posCurrent);
-            } else if (comparator.compare(leftChild, rightChild) > 0 && comparator.compare(element, rightChild) > 0){
-                arrayList.setElementAt(element, childRightPos);
-                arrayList.setElementAt(rightChild, posCurrent);
+
+            if(comparator.compare(leftChild, rightChild) < 0) {
+                if(comparator.compare(element, leftChild) > 0){
+                    swapPos = childLeftPos;
+                    wasSwapped = true;
+                }
+            } else {
+                if (comparator.compare(element, rightChild) > 0){
+                    swapPos = childRightPos;
+                    wasSwapped = true;
+                }
             }
-            findPlaceOfLastElement(element);
-        } else if ((childRightPos >= getSize()) && (!(childLeftPos >= getSize()))) {
+
+        } else if (childLeftPos < getSize()) {
             T leftChild = arrayList.getElementAt(childLeftPos);
+
             if(comparator.compare(element, leftChild) > 0) {
-                arrayList.setElementAt(element, childLeftPos);
-                arrayList.setElementAt(leftChild, posCurrent);
+                swapPos = childLeftPos;
+                wasSwapped = true;
             }
         }
 
+        if (wasSwapped) {
+            T childToSwap = arrayList.getElementAt(swapPos);
+
+            arrayList.setElementAt(childToSwap, posCurrent);
+            arrayList.setElementAt(element, swapPos);
+
+            findPlaceOfLastElement(element);
+        }
     }
 
     @Override
