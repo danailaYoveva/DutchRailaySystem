@@ -1,16 +1,38 @@
 package nl.saxion.cds.application;
 
+import nl.saxion.app.SaxionApp;
+import nl.saxion.cds.collection.City;
 import nl.saxion.cds.collection.SaxArrayList;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 
-public class Application {
+
+public class Application implements Runnable {
+    private static final int X_MIN_PIXEL = 0;
+    private static final int X_MAX_PIXEL = 670;
+    private static final int Y_MIN_PIXEL = 0;
+    private static final int Y_MAX_PIXEL = 750;
+
+    private static final double LON_MIN = 3.3;
+    private static final double LON_MAX = 7.5;
+    private static final double LAT_MIN = 50.75;
+    private static final double LAT_MAX = 53.5;
+
     public static void main(String[] args) {
-        SaxArrayList<Station> stationSaxArrayList = CSVReaderStations();
-        for(Station st: stationSaxArrayList){
-            System.out.println(st.toString());
+        SaxionApp.start(new Application(), 680,790);
+    }
+
+    @Override
+    public void run() {
+        SaxionApp.drawImage("resources/Nederland.png", 0, 0, 670, 750);
+        SaxArrayList<Station> allStations = CSVReaderStations();
+        for(Station station: allStations){
+            Coordinate coordinate = station.coordinate();
+            int x = (int) calculateXCoordinate(coordinate);
+            int y = (int) calculateYCoordinate(coordinate);
+            SaxionApp.drawCircle(x, y, 4);
         }
     }
 
@@ -40,4 +62,38 @@ public class Application {
         }
         return stations;
     }
+
+    private static SaxArrayList<Track> CSVReaderTracks() {
+        SaxArrayList<Track> tracks = new SaxArrayList<>();
+        try{
+            Scanner fileReader = new Scanner(new File("resources/tracks.csv"));
+            fileReader.nextLine();
+
+            while (fileReader.hasNext()){
+                String lineInFile = fileReader.nextLine();
+                String[] lineParts = lineInFile.split(",");
+                //from,to,cost,length
+                String from  = lineParts[0];
+                String to = lineParts[1];
+                int cost = Integer.parseInt(lineParts[2]);
+                double length = Double.parseDouble(lineParts[3]);
+
+                Track track = new Track(from, to, cost, length);
+                tracks.addElement(track);
+            }
+            fileReader.close();
+        } catch (FileNotFoundException ex){
+            System.err.println("Cannot find CSV file: " + ex);
+        }
+        return tracks;
+    }
+
+    private static double calculateXCoordinate(Coordinate coordinate){
+        return (coordinate.longitude() - LON_MIN) / (LON_MAX - LON_MIN) * (X_MAX_PIXEL - X_MIN_PIXEL) + X_MIN_PIXEL;
+    }
+
+    private static double calculateYCoordinate(Coordinate coordinate){
+        return (1.0 - (coordinate.latitude() - LAT_MIN) / (LAT_MAX - LAT_MIN)) * (Y_MAX_PIXEL - Y_MIN_PIXEL) + Y_MIN_PIXEL;
+    }
+
 }
