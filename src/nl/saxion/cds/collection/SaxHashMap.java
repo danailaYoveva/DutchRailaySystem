@@ -97,9 +97,10 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
         if(containsKey(key)){
             throw new DuplicateKeyException(key.toString());
         }
+        int initialHash = Math.abs(key.hashCode());
         int i = 0;
         while(i < list.length){
-            int index = ((int)key + i) % list.length;
+            int index = (initialHash + i) % list.length;
 
             if(list[index] == null){
                 list[index] = new Tuple<>(key, element);
@@ -149,6 +150,31 @@ public class SaxHashMap<K, T> implements SaxCollection<T> {
             }
         }
         return keys;
+    }
+
+    /**
+     * Updates the value of an already existing key.
+     * @throws KeyNotFoundException if the key does not exist.
+     */
+    public void updateValue(K key, T newValue) throws KeyNotFoundException {
+        int initialHash = Math.abs(key.hashCode());
+        int i = 0;
+
+        while (i < list.length) {
+            int index = (initialHash + i) % list.length;
+
+            if (list[index] == null) {
+                throw new KeyNotFoundException(key.toString());
+            }
+
+            if (list[index].getKey().equals(key)) {
+                list[index].setValue(newValue);
+                return;
+            }
+            i++;
+        }
+
+        throw new KeyNotFoundException(key.toString());
     }
 
     @Override
