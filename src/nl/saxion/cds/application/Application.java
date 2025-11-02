@@ -21,12 +21,146 @@ public class Application implements Runnable {
     private static final double LAT_MIN = 50.75;
     private static final double LAT_MAX = 53.5;
 
+    private static SaxArrayList<Station> everyStation = new SaxArrayList<>();
+    private static SaxArrayList<Track> everyTrack = new SaxArrayList<>();
+
     public static void main(String[] args) {
         SaxionApp.start(new Application(), 680,790);
     }
 
     @Override
     public void run() {
+        drawMapWithElements();
+        while (true){
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("Please choose a service ->");
+            System.out.println("1. See information about a station.");
+            System.out.println("2. Shortest route between 2 stations.");
+            System.out.println("3. Shortest round trip.");
+            System.out.println("4. See the minimum number of rail connections needed so that you can get from one station to another.");
+            System.out.println("5. Exit.");
+            System.out.println("Type in number of service: ");
+            int input = scanner.nextInt();;
+
+            if(input == 1){
+                //TODO
+                scanner.nextLine();
+                System.out.println("Please fill in part of the name of the station: ");
+                String name = scanner.nextLine();
+                SaxArrayList<Station> results = findStation(name);
+
+                if (results.getSize() == 0) {
+                    System.out.println("No stations starting with "+ name);
+                    return;
+                }
+
+                Station selectedStation = null;
+                if (results.getSize() == 1) {
+                    selectedStation = results.getElementAt(0);
+                }
+
+                else {
+                    System.out.println("Multiple stations found. Please select by number: ");
+
+                    for (int i = 0; i < results.getSize(); i++) {
+                        System.out.println(((i + 1) + ". " + results.getElementAt(i).name()));
+                    }
+
+
+                    int choice = -1;
+                    while (choice < 1 || choice > results.getSize()) {
+                        System.out.println("Enter number:");
+                        choice = scanner.nextInt();
+                    }
+
+                    selectedStation = results.getElementAt(choice - 1);
+                }
+
+                if (selectedStation != null) {
+                    System.out.println("Code: " + selectedStation.code());
+                    System.out.println("Name: " + selectedStation.name());
+                    System.out.println("Type: " + selectedStation.type());
+                }
+            } else if (input == 2) {
+                //TODO
+            } else if (input == 3) {
+                //TODO
+            } else if (input == 4) {
+                //TODO
+            } else if (input == 5){
+                System.out.println("Bye!");
+                SaxionApp.quit();
+                break;
+            }
+
+        }
+
+    }
+
+    private static SaxArrayList<Station> CSVReaderStations() {
+        SaxArrayList<Station> stations = new SaxArrayList<>();
+        try{
+            Scanner fileReader = new Scanner(new File("resources/stations.csv"));
+            fileReader.nextLine();
+
+            while (fileReader.hasNext()){
+                String lineInFile = fileReader.nextLine();
+                String[] lineParts = lineInFile.split(",");
+                //code,name,type,latitude,longitude
+                String code  = lineParts[0];
+                String name = lineParts[1];
+                String type = lineParts[2];
+                double latitude = Double.parseDouble(lineParts[3]);
+                double longitude = Double.parseDouble(lineParts[4]);
+                
+                Coordinate coordinate = new Coordinate(code, latitude, longitude);
+                Station station = new Station(code, name, type, coordinate);
+                stations.addElement(station);
+            }
+            fileReader.close();
+        } catch (FileNotFoundException ex){
+            System.err.println("Cannot find CSV file: " + ex);
+        }
+        everyStation = stations;
+        return stations;
+    }
+
+    private static SaxArrayList<Track> CSVReaderTracks() {
+        SaxArrayList<Track> tracks = new SaxArrayList<>();
+        try{
+            Scanner fileReader = new Scanner(new File("resources/tracks.csv"));
+            fileReader.nextLine();
+
+            while (fileReader.hasNext()){
+                String lineInFile = fileReader.nextLine();
+                String[] lineParts = lineInFile.split(",");
+                //from,to,cost,length
+                String from  = lineParts[0];
+                String to = lineParts[1];
+                int cost = Integer.parseInt(lineParts[2]);
+                double length = Double.parseDouble(lineParts[3]);
+
+                Track track = new Track(from, to, cost, length);
+                tracks.addElement(track);
+            }
+            fileReader.close();
+        } catch (FileNotFoundException ex){
+            System.err.println("Cannot find CSV file: " + ex);
+        }
+        everyTrack = tracks;
+        return tracks;
+    }
+
+    //TODO formulas from gemini
+    private static double calculateXCoordinate(Coordinate coordinate){
+        return (coordinate.longitude() - LON_MIN) / (LON_MAX - LON_MIN) * (X_MAX_PIXEL - X_MIN_PIXEL) + X_MIN_PIXEL;
+    }
+
+    private static double calculateYCoordinate(Coordinate coordinate){
+        return (1.0 - (coordinate.latitude() - LAT_MIN) / (LAT_MAX - LAT_MIN)) * (Y_MAX_PIXEL - Y_MIN_PIXEL) + Y_MIN_PIXEL;
+    }
+
+    private static void drawMapWithElements(){
         SaxArrayList<City> stationsWithCoordinates = new SaxArrayList<>();
 
         for(Station station : CSVReaderStations()){
@@ -72,65 +206,14 @@ public class Application implements Runnable {
         }
     }
 
-    private static SaxArrayList<Station> CSVReaderStations() {
-        SaxArrayList<Station> stations = new SaxArrayList<>();
-        try{
-            Scanner fileReader = new Scanner(new File("resources/stations.csv"));
-            fileReader.nextLine();
-
-            while (fileReader.hasNext()){
-                String lineInFile = fileReader.nextLine();
-                String[] lineParts = lineInFile.split(",");
-                //code,name,type,latitude,longitude
-                String code  = lineParts[0];
-                String name = lineParts[1];
-                String type = lineParts[2];
-                double latitude = Double.parseDouble(lineParts[3]);
-                double longitude = Double.parseDouble(lineParts[4]);
-                
-                Coordinate coordinate = new Coordinate(code, latitude, longitude);
-                Station station = new Station(code, name, type, coordinate);
-                stations.addElement(station);
+    private static SaxArrayList<Station> findStation(String name){
+        SaxArrayList<Station> result = new SaxArrayList<>();
+        for(Station station: everyStation){
+            if(station.name().startsWith(name)){
+                result.addElement(station);
             }
-            fileReader.close();
-        } catch (FileNotFoundException ex){
-            System.err.println("Cannot find CSV file: " + ex);
         }
-        return stations;
-    }
-
-    private static SaxArrayList<Track> CSVReaderTracks() {
-        SaxArrayList<Track> tracks = new SaxArrayList<>();
-        try{
-            Scanner fileReader = new Scanner(new File("resources/tracks.csv"));
-            fileReader.nextLine();
-
-            while (fileReader.hasNext()){
-                String lineInFile = fileReader.nextLine();
-                String[] lineParts = lineInFile.split(",");
-                //from,to,cost,length
-                String from  = lineParts[0];
-                String to = lineParts[1];
-                int cost = Integer.parseInt(lineParts[2]);
-                double length = Double.parseDouble(lineParts[3]);
-
-                Track track = new Track(from, to, cost, length);
-                tracks.addElement(track);
-            }
-            fileReader.close();
-        } catch (FileNotFoundException ex){
-            System.err.println("Cannot find CSV file: " + ex);
-        }
-        return tracks;
-    }
-
-    //TODO formulas from gemini
-    private static double calculateXCoordinate(Coordinate coordinate){
-        return (coordinate.longitude() - LON_MIN) / (LON_MAX - LON_MIN) * (X_MAX_PIXEL - X_MIN_PIXEL) + X_MIN_PIXEL;
-    }
-
-    private static double calculateYCoordinate(Coordinate coordinate){
-        return (1.0 - (coordinate.latitude() - LAT_MIN) / (LAT_MAX - LAT_MIN)) * (Y_MAX_PIXEL - Y_MIN_PIXEL) + Y_MIN_PIXEL;
+        return result;
     }
 
 }
