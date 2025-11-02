@@ -91,9 +91,15 @@ public class SaxGraph<V> implements SaxCollection<V> {
         if(toValue == null){
             throw new IllegalArgumentException();
         }
+        if (!edges.containsKey(fromValue)) {
+            edges.put(fromValue, new SaxList<>());
+        }
+        if (!edges.containsKey(toValue)) {
+            edges.put(toValue, new SaxList<>());
+        }
+
         DirectedEdge edge = new DirectedEdge(fromValue, toValue, weight);
-        SaxList<DirectedEdge> list = getOrCreateList(fromValue);
-        list.addElement(edge);
+        edges.get(fromValue).addElement(edge);
     }
 
     private SaxList<DirectedEdge> getOrCreateList(V fromValue) {
@@ -347,29 +353,31 @@ public class SaxGraph<V> implements SaxCollection<V> {
         return graphResult;
     }
 
+
+
     /**
      * Determine the minimal trip length of a tour of all nodes.
      *
      * @param nodes nodes to visit
      * @return a list of routes (a list of all edges which comprise a single route) which form the whole trip
      */
-    public SaxQueue<SaxList<DirectedEdge>> roundTrip(SaxList<V> nodes) {
-        // TODO: implement method
+    public SaxQueue<SaxList<DirectedEdge>> roundTrip(SaxList<V> nodes, Estimator<V> estimator) {
+        if (nodes == null || estimator == null) {
+            throw new IllegalArgumentException("nodes and estimator must not be null");
+        }
+
         SaxQueue<SaxList<DirectedEdge>> result = new SaxQueue<>();
         int numNodes = nodes.getSize();
 
-        for(int i = 0; i < numNodes; i++){
-            V startNode = nodes.getElementAt(i);
-            V endNode = nodes.getElementAt((i + 1) % numNodes);
-            //TODO documentation mention you asked for this ChatGPT
-            Estimator<V> manhattanEstimator = (current, target) -> {
-                if (current instanceof City c1 && target instanceof City c2) {
-                    return Math.abs(c1.getX() - c2.getX()) + Math.abs(c1.getY() - c2.getY());
-                }
-                return 0.0;
-            };
+        if (numNodes == 0) {
+            return result; // empty trip
+        }
 
-            SaxList<DirectedEdge> path = shortestPathAStar(startNode, endNode, manhattanEstimator);
+        // Build a cyclic tour: for each node i, find path to node (i+1) mod numNodes
+        for (int i = 0; i < numNodes; i++) {
+            V startNode = nodes.getElementAt(i);
+            V endNode = nodes.getElementAt((i + 1) % numNodes); // wrap to first node for last segment
+            SaxList<DirectedEdge> path = shortestPathAStar(startNode, endNode, estimator);
             result.push(path);
         }
         return result;
@@ -384,15 +392,15 @@ public class SaxGraph<V> implements SaxCollection<V> {
      * @return a list of edges (from start to end) which comprise the shortest path from startNode to endNode. An empty list will be returned if no path can be found
      * @throws IllegalArgumentException if any parameter is null
      */
-    public SaxList<DirectedEdge> shortestPathAStar(V startNode, V endNode, Estimator<V> estimator) throws IllegalArgumentException {
-        // TODO: implement method
+    public SaxList<DirectedEdge> shortestPathAStar(V startNode, V endNode, Estimator<V> estimator)
+            throws IllegalArgumentException {
         if(startNode == null || endNode == null || estimator == null){
             throw new IllegalArgumentException();
         }
 
-        SaxHashMap<V, Double> gScores = new SaxHashMap<>();
-        SaxHashMap<V, Double> fScores = new SaxHashMap<>();
-        SaxHashMap<V, V> predecessor = new SaxHashMap<>();
+        SaxHashMap<V, Double> gScores = new SaxHashMap<>(400);
+        SaxHashMap<V, Double> fScores = new SaxHashMap<>(400);
+        SaxHashMap<V, V> predecessor = new SaxHashMap<>(400);
 
         SaxHeap<Tuple<V, Double>> priorityQueue = new SaxHeap<>(
                 Comparator.comparing(Tuple::getValue)
@@ -414,6 +422,7 @@ public class SaxGraph<V> implements SaxCollection<V> {
         } else {
             fScores.updateValue(startNode, estimator.estimate(startNode, endNode));
         }
+
         priorityQueue.push(new Tuple<>(startNode, fScores.get(startNode)));
 
         while (priorityQueue.getSize() !=  0) {
@@ -455,7 +464,6 @@ public class SaxGraph<V> implements SaxCollection<V> {
         return new SaxList<>();
 
     }
-
     private SaxList<DirectedEdge> reconstructPathAStar(V startNode, V endNode, SaxHashMap<V, V> predecessor) {
         SaxList<DirectedEdge> path = new SaxList<>();
         V current = endNode;

@@ -83,7 +83,10 @@ class TestSaxGraphAdvanced {
         SaxList<String> tripNodes = new SaxList<>();
         tripNodes.addElement("a");
         tripNodes.addElement("b");
-        SaxQueue<SaxList<SaxGraph<String>.DirectedEdge>> tripRoutes = saxDijkstraGraph.roundTrip(tripNodes);
+
+        SaxGraph.Estimator<String> estimator = (current, target) -> 0.0;
+
+        SaxQueue<SaxList<SaxGraph<String>.DirectedEdge>> tripRoutes = saxDijkstraGraph.roundTrip(tripNodes, estimator);
         int actualTotalEdges = 0;
         SaxQueue<SaxList<SaxGraph<String>.DirectedEdge>> tempQueue = new SaxQueue<>();
         while (tripRoutes.getSize() > 0) {
@@ -91,7 +94,8 @@ class TestSaxGraphAdvanced {
             actualTotalEdges += segment.getSize();
             tempQueue.push(segment);
         }
-        int expectedTotalEdges = 2;
+
+        int expectedTotalEdges = 2 * (tripNodes.getSize() - 1);
         assertEquals(expectedTotalEdges, actualTotalEdges);
 
     }

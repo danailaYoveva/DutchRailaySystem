@@ -2,7 +2,6 @@ package nl.saxion.cds.collection;
 
 import nl.saxion.cds.collection.exceptions.ElementNotFoundException;
 
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 
@@ -185,35 +184,60 @@ public class SaxArrayList<T> implements SaxIndexedCollection<T> {
      */
     @Override
     public int getIndexOfElement(T element) throws ElementNotFoundException {
+
+        System.out.println("--- Starting search for element: " + element + " ---");
+
         if (isSorted()) {
-            // TODO: implement binary search
+            System.out.println("Using Binary Search (List is sorted). Size: " + getSize());
             int left = 0;
             int right = getSize() - 1;
+
             while(left <= right) {
-                int middle = (left + right) / 2;
-                if(getElementAt(middle).equals(element)){
+                int middle = left + (right - left) / 2;
+                T middleElement = getElementAt(middle);
+
+                // Log the current search window
+                System.out.println("  [Binary Search] Left: " + left + ", Right: " + right + ", Middle: " + middle + ", Middle Element: " + middleElement);
+
+                int comparison = lastComparator.compare(middleElement, element);
+
+                if(comparison == 0){
+                    System.out.println("  [Binary Search] SUCCESS! Element found at index: " + middle);
                     return middle;
-                }
-                if(lastComparator.compare(getElementAt(middle), element) < 0){
+                } else if(comparison < 0){
+                    System.out.println("  [Binary Search] Middle element is LESS than target. Moving left = " + (middle + 1));
                     left = middle + 1;
-                } else {
-                    right = middle;
+                } else { // comparison > 0
+                    System.out.println("  [Binary Search] Middle element is GREATER than target. Moving right = " + (middle - 1));
+                    right = middle - 1;
                 }
             }
+            System.out.println("  [Binary Search] Loop finished. Element was NOT found in the sorted list.");
 
         } else {
-            // TODO: implement lineair search
-
+            System.out.println("Using Linear Search (List is unsorted). Size: " + getSize());
             for(int i = 0; i < getSize(); i++){
                 T listElement = getElementAt(i);
-                if (listElement != null && listElement.equals(element)) {
+
+                // Log the current element being checked (less verbose than binary search)
+                if (i % 10 == 0 || i == getSize() - 1) { // Log every 10th element or the last one
+                    System.out.println("  [Linear Search] Checking index: " + i + ", Element: " + listElement);
+                }
+
+                if (element == listElement) {
+                    System.out.println("  [Linear Search] SUCCESS! Element found at index: " + i + " (Reference Equality).");
                     return i;
-                } else if (listElement == null && element == null) {
+                }
+                if (element != null && element.equals(listElement)) {
+                    System.out.println("  [Linear Search] SUCCESS! Element found at index: " + i + " (Value Equality).");
                     return i;
                 }
             }
+            System.out.println("  [Linear Search] Loop finished. Element was NOT found in the unsorted list.");
         }
-        throw new ElementNotFoundException((element == null) ? "NULL" : element.toString());
+
+        System.out.println("!!! Failure !!! Element: " + element + " was not found in the list.");
+        throw new ElementNotFoundException("Element not found: " + element);
     }
 
     /**

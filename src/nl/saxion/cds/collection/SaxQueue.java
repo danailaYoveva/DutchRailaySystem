@@ -53,16 +53,6 @@ public class SaxQueue<T> implements SaxOrderedCollection<T> {
 
     @Override
     public Iterator<T> iterator() {
-        return new Iterator<>() {
-            @Override
-            public boolean hasNext() {
-                return list.iterator().hasNext();
-            }
-
-            @Override
-            public T next() {
-                return list.iterator().next();
-            }
-        };
+        return list.iterator();
     }
 }

@@ -1,8 +1,7 @@
 package nl.saxion.cds.application;
 
 import nl.saxion.app.SaxionApp;
-import nl.saxion.cds.collection.City;
-import nl.saxion.cds.collection.SaxArrayList;
+import nl.saxion.cds.collection.*;
 
 import java.awt.*;
 import java.io.File;
@@ -23,6 +22,7 @@ public class Application implements Runnable {
 
     private static SaxArrayList<Station> everyStation = new SaxArrayList<>();
     private static SaxArrayList<Track> everyTrack = new SaxArrayList<>();
+    private static SaxGraph<String> graphOfTheWholeMap = new SaxGraph<>(everyTrack.getSize());
 
     public static void main(String[] args) {
         SaxionApp.start(new Application(), 680,790);
@@ -31,6 +31,8 @@ public class Application implements Runnable {
     @Override
     public void run() {
         drawMapWithElements();
+        graphOfTheWholeMap = fillTheGraphWithTracks();
+
         while (true){
             Scanner scanner = new Scanner(System.in);
             System.out.println("Please choose a service ->");
@@ -43,7 +45,6 @@ public class Application implements Runnable {
             int input = scanner.nextInt();;
 
             if(input == 1){
-                //TODO
                 scanner.nextLine();
                 System.out.println("Please fill in part of the name of the station: ");
                 String name = scanner.nextLine();
@@ -81,10 +82,35 @@ public class Application implements Runnable {
                     System.out.println("Name: " + selectedStation.name());
                     System.out.println("Type: " + selectedStation.type());
                 }
+
             } else if (input == 2) {
-                //TODO
+                scanner.nextLine();
+                System.out.println("Please fill in code of starting station: ");
+                String startStationCode = scanner.nextLine();
+                if (getStation(startStationCode) == null) {
+                    System.out.println("no");
+                    return;
+                }
+                System.out.println("Please fill in code of station which you want to go to:");
+                String endStationCode = scanner.nextLine();
+                if (getStation(endStationCode) == null) {
+                    System.out.println("no");
+                    return;
+                }
+                findShortestRouteBetweenTwoStations(startStationCode, endStationCode);
             } else if (input == 3) {
                 //TODO
+                scanner.nextLine();
+
+                SaxList<String> userInput = new SaxList<>();
+                System.out.println("Please fill in codes of stations you want to visit in order, separated by spaces: ");
+
+                String line = scanner.nextLine();
+                String[] codes = line.split(" ");
+                for (String code : codes) {
+                    userInput.addElement(code);
+                }
+                findRoundTrip(userInput);
             } else if (input == 4) {
                 //TODO
             } else if (input == 5){
@@ -206,14 +232,112 @@ public class Application implements Runnable {
         }
     }
 
+    private static SaxGraph<String> fillTheGraphWithTracks(){
+        SaxGraph<String> res = new SaxGraph<>(everyTrack.getSize() + 1);
+
+        for(Track track : everyTrack){
+            res.addEdge(track.from(), track.to(), track.distance());
+        }
+
+        return res;
+    }
+
     private static SaxArrayList<Station> findStation(String name){
         SaxArrayList<Station> result = new SaxArrayList<>();
         for(Station station: everyStation){
-            if(station.name().startsWith(name)){
+            if(station.name().toLowerCase().contains(name.toLowerCase())){
                 result.addElement(station);
             }
         }
         return result;
+    }
+
+    private static Station getStation(String code){
+        for(Station st: everyStation){
+            if(st.code().equals(code)){
+                return st;
+            }
+        }
+        return null;
+    }
+
+    private static void findShortestRouteBetweenTwoStations(String codeStart, String codeEnd) {
+
+        SaxGraph.Estimator<String> manhattanEstimator = (currentCode, targetCode) -> {
+            Station currentStation = getStation(currentCode);
+            Station targetStation = getStation(targetCode);
+
+            double currentLon = currentStation.coordinate().longitude();
+            double currentLat = currentStation.coordinate().latitude();
+            double targetLon = targetStation.coordinate().longitude();
+            double targetLat = targetStation.coordinate().latitude();
+
+            return Math.abs(currentLon - targetLon) + Math.abs(currentLat - targetLat);
+        };
+
+        SaxList<SaxGraph<String>.DirectedEdge> result = graphOfTheWholeMap
+                .shortestPathAStar(codeStart, codeEnd, manhattanEstimator);
+
+        if (result == null || result.getSize() == 0) {
+            System.out.println("No route found between " + codeStart + " and " + codeEnd + ".");
+            return;
+        }
+
+        SaxionApp.setBorderColor(Color.RED);
+
+        for (SaxGraph<String>.DirectedEdge edge : result) {
+            String fromCode = edge.from();
+            String toCode = edge.to();
+
+            Station fromStation = getStation(fromCode);
+            Station toStation = getStation(toCode);
+
+            if (fromStation != null && toStation != null) {
+                int x1 = (int) calculateXCoordinate(fromStation.coordinate());
+                int y1 = (int) calculateYCoordinate(fromStation.coordinate());
+                int x2 = (int) calculateXCoordinate(toStation.coordinate());
+                int y2 = (int) calculateYCoordinate(toStation.coordinate());
+
+                SaxionApp.drawLine(x1, y1, x2, y2);
+            }
+        }
+    }
+
+    private static void findRoundTrip(SaxList<String> stationCodes){
+        SaxGraph.Estimator<String> manhattanEstimator = (currentCode, targetCode) -> {
+            Station currentStation = getStation(currentCode);
+            Station targetStation = getStation(targetCode);
+
+            double currentLon = currentStation.coordinate().longitude();
+            double currentLat = currentStation.coordinate().latitude();
+            double targetLon = targetStation.coordinate().longitude();
+            double targetLat = targetStation.coordinate().latitude();
+
+            return Math.abs(currentLon - targetLon) + Math.abs(currentLat - targetLat);
+        };
+
+        SaxQueue<SaxList<SaxGraph<String>.DirectedEdge>> tripRoutes = graphOfTheWholeMap.roundTrip(stationCodes, manhattanEstimator);
+
+        SaxionApp.setBorderColor(Color.RED);
+
+        for (SaxList<SaxGraph<String>.DirectedEdge> edge : tripRoutes) {
+            for (SaxGraph<String>.DirectedEdge directedEdge : edge) {
+                String fromCode = directedEdge.from();
+                String toCode = directedEdge.to();
+
+                Station fromStation = getStation(fromCode);
+                Station toStation = getStation(toCode);
+
+                if (fromStation != null && toStation != null) {
+                    int x1 = (int) calculateXCoordinate(fromStation.coordinate());
+                    int y1 = (int) calculateYCoordinate(fromStation.coordinate());
+                    int x2 = (int) calculateXCoordinate(toStation.coordinate());
+                    int y2 = (int) calculateYCoordinate(toStation.coordinate());
+
+                    SaxionApp.drawLine(x1, y1, x2, y2);
+                }
+            }
+        }
     }
 
 }
