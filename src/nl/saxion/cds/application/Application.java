@@ -4,6 +4,7 @@ import nl.saxion.app.SaxionApp;
 import nl.saxion.cds.collection.City;
 import nl.saxion.cds.collection.SaxArrayList;
 
+import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
@@ -26,13 +27,48 @@ public class Application implements Runnable {
 
     @Override
     public void run() {
-        SaxionApp.drawImage("resources/Nederland.png", 0, 0, 670, 750);
-        SaxArrayList<Station> allStations = CSVReaderStations();
-        for(Station station: allStations){
+        SaxArrayList<City> stationsWithCoordinates = new SaxArrayList<>();
+
+        for(Station station : CSVReaderStations()){
             Coordinate coordinate = station.coordinate();
             int x = (int) calculateXCoordinate(coordinate);
             int y = (int) calculateYCoordinate(coordinate);
-            SaxionApp.drawCircle(x, y, 4);
+            City city = new City(station.code(), x, y);
+            stationsWithCoordinates.addElement(city);
+        }
+
+        SaxionApp.drawImage("resources/Nederland.png", 0, 0, 670, 750);
+
+        SaxionApp.setBorderColor(Color.WHITE);
+
+        for(Track track : CSVReaderTracks()){
+            String from = track.from();
+            String to = track.to();
+
+            int x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+
+            for(City city : stationsWithCoordinates){
+                if(city.getName().equals(from)){
+                    x1 = city.getX();
+                    y1 = city.getY();
+                }
+                if (city.getName().equals(to)){
+                    x2 = city.getX();
+                    y2 = city.getY();
+                }
+            }
+
+            SaxionApp.drawLine(x1, y1, x2, y2);
+        }
+
+        SaxionApp.setFill(Color.WHITE);
+        SaxionApp.setBorderColor(Color.black);
+
+        for(City city : stationsWithCoordinates){
+            int x = city.getX();
+            int y = city.getY();
+
+            SaxionApp.drawCircle(x, y, 3);
         }
     }
 
@@ -88,6 +124,7 @@ public class Application implements Runnable {
         return tracks;
     }
 
+    //TODO formulas from gemini
     private static double calculateXCoordinate(Coordinate coordinate){
         return (coordinate.longitude() - LON_MIN) / (LON_MAX - LON_MIN) * (X_MAX_PIXEL - X_MIN_PIXEL) + X_MIN_PIXEL;
     }
