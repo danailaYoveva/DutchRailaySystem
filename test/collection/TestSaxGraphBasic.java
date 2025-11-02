@@ -8,6 +8,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Iterator;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -165,6 +168,18 @@ public class TestSaxGraphBasic {
         assertEquals("B", list.getElementAt(0).to());
         assertEquals(1, list.getElementAt(0).weight());
         assertEquals("F - B, weight 1.0", list.getElementAt(0).toString());
+    }
+
+    @Test
+    void GivenSampleGraph_WhenToString_ContainsAllNodes(){
+        String s = simpleTestGraph.toString();
+        assertTrue(s.contains("A"));
+        assertTrue(s.contains("B"));
+        assertTrue(s.contains("C"));
+        assertTrue(s.contains("D"));
+        assertTrue(s.contains("E"));
+        assertTrue(s.contains("F"));
+        assertTrue(s.contains("G"));
     }
 
 }

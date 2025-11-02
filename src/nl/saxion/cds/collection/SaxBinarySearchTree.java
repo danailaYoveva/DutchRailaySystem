@@ -158,42 +158,10 @@ public class SaxBinarySearchTree<T> implements SaxCollection<T> {
         if(element == null){
             throw new NullNotAllowedException();
         }
-//        TreeNode<T> node = root;
-//        while(node != null && !node.getValue().equals(element)){
-//            if(comparator.compare(element, node.getValue()) < 0){
-//                node = node.getLeft();
-//            } else if (comparator.compare(element, node.getValue()) > 0) {
-//                node = node.getRight();
-//            }
-//        }
-//        if(node == null){
-//            throw new ElementNotFoundException(element.toString());
-//        }
         root = removeNode(root, element);
     }
 
     private TreeNode<T> removeNode(TreeNode<T> current, T element){
-//        //leaf
-//        if(node.isLeaf()){
-//            return null;
-//        }
-//        //one child
-//        if(node.getLeft() == null){
-//            return node.getRight();
-//        } else if (node.getRight() == null) {
-//            return node.getLeft();
-//        } else {
-//            //2 children
-//            TreeNode<T> smallest = node.getRight();
-//            while(smallest.getLeft() != null){
-//                smallest = smallest.getLeft();
-//            }
-//            node.setValue(smallest.getValue());
-//            node.setRight(removeNode(node.getRight()));
-//        }
-//        size--;
-//        return node;
-
         if (current == null) {
             throw new ElementNotFoundException("Element is not found.");
         }

@@ -63,10 +63,12 @@ public class TestSaxList {
     }
 
     @Test
-    void GivenACreatedList_WhenGettingElementWithIndexBiggerThanSize_ErrorIsThrown(){
+    void GivenACreatedList_WhenGettingElementWithIncorrectIndex_ErrorIsThrown(){
         IndexOutOfBoundsException ex = assertThrows(IndexOutOfBoundsException.class,
                 () -> list.getElementAt(7));
         assertEquals("Index is out of bounds", ex.getMessage());
+        assertThrows(IndexOutOfBoundsException.class,
+                () -> list.getElementAt(-1));
     }
 
     @Test
@@ -99,10 +101,12 @@ public class TestSaxList {
     }
 
     @Test
-    void GivenACreatedList_WhenAddingAtIndexBiggerThanTheSize_ErrorIsThrown(){
+    void GivenACreatedList_WhenAddingAtIncorrectIndex_ErrorIsThrown(){
         IndexOutOfBoundsException ex = assertThrows(IndexOutOfBoundsException.class,
                 () -> list.addElementAt("4n", 6));
         assertEquals("Index is out of bounds", ex.getMessage());
+        assertThrows(IndexOutOfBoundsException.class,
+                () -> list.addElementAt("4n", -1));
     }
 
     @Test
@@ -113,10 +117,12 @@ public class TestSaxList {
 
 
     @Test
-    void GivenACreatedList_WhenSettingElementAtIndexBiggerThanSize_ErrorIsThrown(){
+    void GivenACreatedList_WhenSettingElementAtIncorrectIndex_ErrorIsThrown(){
         IndexOutOfBoundsException ex = assertThrows(IndexOutOfBoundsException.class,
                 () -> list.setElementAt("2", 6));
         assertEquals("Index is out of bounds", ex.getMessage());
+        assertThrows(IndexOutOfBoundsException.class,
+                () -> list.setElementAt("2", -1));
     }
 
     @Test
@@ -242,6 +248,7 @@ public class TestSaxList {
         assertEquals(5, intList.getElementAt(0));
         assertEquals(10, intList.getElementAt(1));
     }
+
 
 
 }

@@ -85,6 +85,13 @@ class TestSaxGraphAdvanced {
         tripNodes.addElement("b");
 
         SaxGraph.Estimator<String> estimator = (current, target) -> 0.0;
+        assertThrows(IllegalArgumentException.class, () -> {
+            saxDijkstraGraph.roundTrip(null, estimator);
+        });
+        assertThrows(IllegalArgumentException.class, () -> {
+            saxDijkstraGraph.roundTrip(tripNodes, null);
+        });
+        assertEquals(0, saxDijkstraGraph.roundTrip(new SaxList<>(), estimator).getSize());
 
         SaxQueue<SaxList<SaxGraph<String>.DirectedEdge>> tripRoutes = saxDijkstraGraph.roundTrip(tripNodes, estimator);
         int actualTotalEdges = 0;

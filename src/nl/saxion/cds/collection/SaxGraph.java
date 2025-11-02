@@ -102,17 +102,6 @@ public class SaxGraph<V> implements SaxCollection<V> {
         edges.get(fromValue).addElement(edge);
     }
 
-    private SaxList<DirectedEdge> getOrCreateList(V fromValue) {
-        SaxList<DirectedEdge> list;
-        if(edges.containsKey(fromValue)){
-            list = edges.get(fromValue);
-        } else {
-            list = new SaxList<>();
-            edges.put(fromValue, list);
-        }
-        return list;
-    }
-
 
     /**
      * @return the total weight of (ALL) edges of the graph
