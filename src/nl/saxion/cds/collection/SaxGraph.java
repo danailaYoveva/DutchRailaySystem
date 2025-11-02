@@ -363,20 +363,19 @@ public class SaxGraph<V> implements SaxCollection<V> {
      */
     public SaxQueue<SaxList<DirectedEdge>> roundTrip(SaxList<V> nodes, Estimator<V> estimator) {
         if (nodes == null || estimator == null) {
-            throw new IllegalArgumentException("nodes and estimator must not be null");
+            throw new IllegalArgumentException();
         }
 
         SaxQueue<SaxList<DirectedEdge>> result = new SaxQueue<>();
         int numNodes = nodes.getSize();
 
         if (numNodes == 0) {
-            return result; // empty trip
+            return result;
         }
 
-        // Build a cyclic tour: for each node i, find path to node (i+1) mod numNodes
         for (int i = 0; i < numNodes; i++) {
             V startNode = nodes.getElementAt(i);
-            V endNode = nodes.getElementAt((i + 1) % numNodes); // wrap to first node for last segment
+            V endNode = nodes.getElementAt((i + 1) % numNodes);
             SaxList<DirectedEdge> path = shortestPathAStar(startNode, endNode, estimator);
             result.push(path);
         }

@@ -112,7 +112,8 @@ public class Application implements Runnable {
                 }
                 findRoundTrip(userInput);
             } else if (input == 4) {
-                //TODO
+                System.out.println("Look at the map!");
+                getMinimumRailConnections();
             } else if (input == 5){
                 System.out.println("Bye!");
                 SaxionApp.quit();
@@ -222,7 +223,7 @@ public class Application implements Runnable {
         }
 
         SaxionApp.setFill(Color.WHITE);
-        SaxionApp.setBorderColor(Color.black);
+        SaxionApp.setBorderColor(Color.gray);
 
         for(City city : stationsWithCoordinates){
             int x = city.getX();
@@ -261,9 +262,8 @@ public class Application implements Runnable {
         return null;
     }
 
-    private static void findShortestRouteBetweenTwoStations(String codeStart, String codeEnd) {
-
-        SaxGraph.Estimator<String> manhattanEstimator = (currentCode, targetCode) -> {
+    private static SaxGraph.Estimator<String> manhattanEstimator(){
+        return (currentCode, targetCode) -> {
             Station currentStation = getStation(currentCode);
             Station targetStation = getStation(targetCode);
 
@@ -274,9 +274,11 @@ public class Application implements Runnable {
 
             return Math.abs(currentLon - targetLon) + Math.abs(currentLat - targetLat);
         };
+    }
 
+    private static void findShortestRouteBetweenTwoStations(String codeStart, String codeEnd) {
         SaxList<SaxGraph<String>.DirectedEdge> result = graphOfTheWholeMap
-                .shortestPathAStar(codeStart, codeEnd, manhattanEstimator);
+                .shortestPathAStar(codeStart, codeEnd, manhattanEstimator());
 
         if (result == null || result.getSize() == 0) {
             System.out.println("No route found between " + codeStart + " and " + codeEnd + ".");
@@ -304,19 +306,7 @@ public class Application implements Runnable {
     }
 
     private static void findRoundTrip(SaxList<String> stationCodes){
-        SaxGraph.Estimator<String> manhattanEstimator = (currentCode, targetCode) -> {
-            Station currentStation = getStation(currentCode);
-            Station targetStation = getStation(targetCode);
-
-            double currentLon = currentStation.coordinate().longitude();
-            double currentLat = currentStation.coordinate().latitude();
-            double targetLon = targetStation.coordinate().longitude();
-            double targetLat = targetStation.coordinate().latitude();
-
-            return Math.abs(currentLon - targetLon) + Math.abs(currentLat - targetLat);
-        };
-
-        SaxQueue<SaxList<SaxGraph<String>.DirectedEdge>> tripRoutes = graphOfTheWholeMap.roundTrip(stationCodes, manhattanEstimator);
+        SaxQueue<SaxList<SaxGraph<String>.DirectedEdge>> tripRoutes = graphOfTheWholeMap.roundTrip(stationCodes, manhattanEstimator());
 
         SaxionApp.setBorderColor(Color.RED);
 
@@ -336,6 +326,29 @@ public class Application implements Runnable {
 
                     SaxionApp.drawLine(x1, y1, x2, y2);
                 }
+            }
+        }
+    }
+
+    private static void getMinimumRailConnections(){
+        SaxGraph<String> mcst = graphOfTheWholeMap.minimumCostSpanningTree();
+
+        SaxionApp.setBorderColor(Color.green);
+
+        for (SaxGraph<String>.DirectedEdge edge : mcst.getEdges()) {
+            String fromCode = edge.from();
+            String toCode = edge.to();
+
+            Station fromStation = getStation(fromCode);
+            Station toStation = getStation(toCode);
+
+            if (fromStation != null && toStation != null) {
+                int x1 = (int) calculateXCoordinate(fromStation.coordinate());
+                int y1 = (int) calculateYCoordinate(fromStation.coordinate());
+                int x2 = (int) calculateXCoordinate(toStation.coordinate());
+                int y2 = (int) calculateYCoordinate(toStation.coordinate());
+
+                SaxionApp.drawLine(x1, y1, x2, y2);
             }
         }
     }
