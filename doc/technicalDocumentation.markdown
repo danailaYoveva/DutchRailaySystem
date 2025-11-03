@@ -176,7 +176,9 @@ I learned a lot about how the actual Java utils work from inside and I think tha
 before encountered graphs and their algorithms, so that is why with them, it was the most difficult. The last day of the project
 I really struggled to make things work in the railway application. I regret not having time for the AVL tree implementation and to 
 add tests for SaxStack and SaxQueue(even though it was not mentioned anywhere as needed and there were no test class for it, but for other classes there was), 
-but I am happy with what I managed to do. The rest of the tests according to me work pretty well, even though the
+but I am happy with what I managed to do. For the test I ran into a problem very late in my development that when I was adding new tests
+about stack and queue it was throwing OutOFMemoryError and I did not know how to fix it, nor did I have time to do.
+The rest of the tests according to me work pretty well, even though the
 coverage for the SaxGraph is not that high, but I tried to cover as much as possible.
 The only not fun part about this project is the fact that it takes time whose majority was spent working on other two
 projects also at the same time and stressing about their deadlines too. It was probably the most enjoyable one of the three.
