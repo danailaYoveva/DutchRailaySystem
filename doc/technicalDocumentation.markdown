@@ -29,8 +29,12 @@ The class city is used by the application for easier access to the coordinates a
 * ### Classes <br>
 
 **Application** - The main class of the application which contains the game loop and menu to access all functionalities.
-It opens the window for the graphical representation of the railway network. Lets the user search for stations, find shortest routes and round trips,
-find the minimum cost spanning tree and displays them graphically. <br>
+It opens the window for the graphical representation of the railway network. Lets the user search for stations, find the shortest routes and round trips,
+find the minimum cost spanning tree and displays them graphically. It reads from the two csv files the infromation about
+the stations and tracks and adds them to
+SaxArrayLists. It is where the program does the logic of calculating the
+coordinates of the stations on the map and their routes and takes the result from the methods already in the SaxGraph class
+and displays it on the map.<br>
 **Station** - A record representing a railway station, containing its code, name, type and coordinates. <br>
 **Track** - A record representing a railway track between two stations, containing the codes of the two stations and the length of the track. <br>
 **Coordinate** - A record representing the coordinates of a station, containing its x and y values. <br>
@@ -39,11 +43,13 @@ find the minimum cost spanning tree and displays them graphically. <br>
 **SaxIndexedCollection** - An interface extending SaxCollection for collections with indexed elements<br>
 **SaxOrderedCollection** - An interface extending SaxCollection for collections where the order of elements matters<br>
 **SaxList** - A class implementing a doubly linked list, used for storing elements starting from 0 index. It can
-grow and shrink dynamically, contain any type of elements and allows adding, removing and accessing elements by index. <br>
+grow and shrink dynamically, contain any type of elements and allows adding, removing and accessing elements by index. In its
+sort() method it uses the Selection sort algorithm.<br>
 **Node** - A class representing a node in the SaxList, containing the element and references to the previous and next nodes. <br>
 **SaxArrayList** - A class implementing an array-based list, used for storing elements in a fixed-size or not-fixed size array.
 It allows adding, removing and accessing elements by index and also can contain any type of elements. Sorts those elements inside of it
-through Quicksort.<br>
+through Quicksort. Finds the index of an element through either linear or binary search depending on the fact whether the list
+is sorted or not.<br>
 **SaxHashMap** - A class implementing a hash map, used for storing key-value pairs. It allows adding, removing and accessing values by key.
 It uses an array of Tuple objects to store the entries. <br>
 **Tuple** - A class representing a key-value pair in the SaxHashMap, containing the key and value. It allows for two Tuples to be
@@ -55,10 +61,10 @@ It uses TreeNode objects to represent each node in the tree. It allows to check 
 **SaxStack** - A class implementing a stack, used for storing elements in a last-in-first-out order. It uses a SaxList to store its elements and allows adding and removing elements from the stack. <br>
 **SaxHeap** - A class implementing a min-heap, used for storing elements in a specific order based on priority. In this case it is used to store
 the elements in ascending order. It uses a SaxArrayList to store its elements and allows adding and removing elements from the heap. <br>
-**SaxGraph** - A class implementing a graph, which stores nodes and edges that connects them. It uses a SaxHashMap to store the nodes(as keys) and SaxList of edges(as values). 
+**SaxGraph** - A class implementing a graph, which stores nodes and edges that connects them. It uses a SaxHashMap to store the nodes(as keys) and SaxList of edges(as values).
 It allows adding and removing nodes and edges, as well as accessing the neighbors of a node. It helps find the shortest path from one
-node to another using Dijkstra's algorithm or A* algorithm, finding the minimum cost spanning tree using Prim's algorithm and determine the minimal trip length of a tour of all nodes. 
-It also does a depth-first search and traverses the graph. <br>
+node to another using Dijkstra's algorithm or A* algorithm, finding the minimum cost spanning tree using Prim's algorithm and determine the minimal trip length of a tour of all nodes.
+It also does a depth-first search and can depth-first traverse the graph. <br>
 <br>
 
 * ### Source Reference <br>
@@ -99,6 +105,18 @@ The following videos are taken from the Brightspace lessons and were used in the
 - Quicksort in SaxArrayList class - https://media.saxion.nl/media/Quicksort%20for%20Software%20Engineers/1_2uzyqlbr<br>
 - Min-heap implementation in SaxHeap class - https://media.saxion.nl/media/CDS21%20-%20Heap%20push%20algorithm/1_50shhk44, https://media.saxion.nl/media/CDS21%20-%20Heap%20pop%20algorithm/1_x6g5ybot, https://media.saxion.nl/media/CDS21%20-%20Heap%20build%20algorithm/1_mto7jpzx<br>
 
+### Artificial Intelligence <br>
+- AI was used in this project mainly for debugging purposes and finding solutions to problems I encountered while implementing the algorithms.
+The question mainly was composed by the problematic method and the question from sort: "Why does not this return...."/"Why does this give an error..." or
+"How to fix this so that i give this result:...".
+- What I asked AI to give me is the formulas for the calculating the coordinates of the stations in the graphical representation of the railway network.
+Question was: "how to calculate where such coordinates would end up on this image drawn by SaxionApp: public record Coordinate(String label, double latitude, double longitude) {"
+- I also asked for it to help me make the equals(Tuple tuple) method in the Tuple class, again because of debugging problems.
+Question was: "how to make the equals method so that it works for both the key and the value in this tuple:" and I provided the code of the Tuple class.
+- Another question was about the way I can implement the Manhattan distance formula in the A* algorithm in the SaxGraph class.
+Question was: "how to make the manhattan distance formula with this estimator" and I provided the code of the estimator method in the SaxGraph class.
+- The quicksort went though multiple fixes with the help of AI for it to work correctly in all cases.
+- The SaxHeap's put method was also changed a lot of times with the help of AI, as it was not working correctly in the main Application
 
 
 
@@ -145,7 +163,7 @@ I also think I am capable of doing better on my own without using many of the re
 I understand how the algorithms I had to take from somewhere else work and I think they are not impossible to think of, but
 the time constraint made it hard to come up with them on my own.
 
-### 5. Developer notes
+### 5. Developer note
 
 Dear diary,<br>
 I report that I, Danaila Yoveva, student number 562606, have completed the railway track manager application as per the assignment requirements, 
